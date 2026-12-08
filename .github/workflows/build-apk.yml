@@ -18,8 +18,8 @@ jobs:
           node-version: '18'
 
       - name: Install dependencies
-        working-directory: ./mobile
         run: npm install
+        working-directory: ./mobile
 
       - name: Install EAS CLI
         run: npm install -g eas-cli
@@ -27,4 +27,11 @@ jobs:
       - name: Build Android APK
         working-directory: ./mobile
         run: |
-          eas build --platform android --profile preview --non-interactive --no-wait
+          npx expo prebuild --platform android
+          cd android && ./gradlew assembleRelease
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: ai-video-agent-pro-apk
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
